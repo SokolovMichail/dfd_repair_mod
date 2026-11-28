@@ -10,13 +10,13 @@ toolchain below, and you get the same bytes as the published files. Compare the 
   Windows font below are the same too. The mods in the archives are made from the game's own files and drawn
   with Pillow, so they depend on all of these.
 
-## Toolchain of release 1.0
+## Toolchain of release 1.1
 
 | Tool | Version | Used for |
 |---|---|---|
-| GCC (MinGW-w64, `x86_64-w64-mingw32`, POSIX threads) | 15.2.0, bundled with CLion 2026.2.3.1 | the DLLs (`-static -mcrtdll=ucrt`, Release: `-O3 -s`) |
+| GCC (MinGW-w64, `x86_64-w64-mingw32`, POSIX threads) | 15.2.0, bundled with CLion 2026.3.0.1 | the DLLs (`-static -mcrtdll=ucrt`, Release: `-O3 -s`) |
 | GNU Binutils (`ld`) | 2.46, bundled with the same CLion | linking (`--no-insert-timestamp`) |
-| CMake | 4.3.1, bundled with CLion | the build |
+| CMake | 4.4.2, bundled with CLion | the build |
 | Ninja | 1.13.2, bundled with CLion | the build |
 | Python | 3.12.4 (zlib 1.3.1) | mod data and packaging; zlib compresses the archives |
 | Pillow | 12.3.0 | textures, icons, the cover and the banner |
@@ -27,7 +27,7 @@ Another GCC or Binutils version gives working DLLs, but different bytes.
 
 ## Game build
 
-Release 1.0 was built against the GOG build of 2026-09-25 (the build the plugin's patches target):
+Release 1.1 was built against the GOG build of 2026-09-25 (the build the plugin's patches target):
 
 | File | sha256 |
 |---|---|
@@ -41,7 +41,7 @@ needs the archive password in `DFD_PAK_PASSWORD`. It is not published here.
 ## Steps
 
 1. Check out the release tag: `git clone https://github.com/SokolovMichail/dfd_repair_mod` and
-   `git checkout v1.0`. The repository forces LF line endings (`.gitattributes`), so the texts packed into the
+   `git checkout v1.1`. The repository forces LF line endings (`.gitattributes`), so the texts packed into the
    archives are the same on every checkout.
 2. Install Python 3.12 and the packages: `pip install pillow==12.3.0 numpy==2.5.3`.
 3. Copy `.env.example` to `.env` and set `DFD_PAK_PASSWORD`. Install the game; if it is not in
@@ -58,21 +58,23 @@ needs the archive password in `DFD_PAK_PASSWORD`. It is not published here.
 5. Compare `dist\SHA256SUMS.txt` with the list below. To check a single file you downloaded, run
    `certutil -hashfile <file> SHA256` or `Get-FileHash <file>` in PowerShell.
 
-## sha256 of release 1.0
+## sha256 of release 1.1
 
 ```
-5c6e0e97380f4c7aceffd18d749e2c66498dc7a9109b67973a9a8eda794a9686  SparesSupplyRepairFramework_v1.0.zip
-19b210fd56d90157ddb025337a7eb4e99de8e4fe6408d426cfd95662f1f27626  SparesSupplyRepairFramework_DefianceLoader_v1.0.zip
-6fadee83c53565d42e8d18d8d1c65ec2774119b47db9830225cc0dffe258c874  HEMTT_Spares_v1.0.zip
-317f8bcb6c05738c1eb91574ee2a441b88f2acc7c226ee27ddfbbf21bf0a53cf  HEMTT_Spares_DefianceLoader_v1.0.zip
+d9cbdba70853f0f0eacf55ea5f457182bbb9f50aa55d499a5ebfddcad59dacc0  SparesSupplyRepairFramework_v1.1.zip
+9b5d9078ebcf12e30b940c260a68d70ec5695feee308cde13c8f4d44ae9498f8  SparesSupplyRepairFramework_DefianceLoader_v1.1.zip
+1e735df75a2e786487eccf1166efef46f354944d165898fdfbdb24699f57b070  HEMTT_Spares_v1.1.zip
+89990db5db755546e341792c9f4c9855cac6cd9119046cdb75aae5a01f625739  HEMTT_Spares_DefianceLoader_v1.1.zip
+289c0ac507633ee0c81aea9d0375eda9bcdb2d2db213dcbce00a5c6f91453690  HEMTT_Spares_DefianceLoader_TableMerge_v1.1.zip
 e65413ff56af4095c353d1d6a84030e4f5f0f8c8014c79393d2c36ffdf5aea80  bin/winhttp.dll
-bc247a359eac07ce22bba54ac65192f2c09ab3e8bd32548915351859889b5d7f  bin/plugins/SparesSupply.dll
-704486cccf1013e90d5f8ec29a2c4d297de5163616c1a17186f536373ca1de83  DefianceLoader/plugins/spares_repair.dll
-5ac3191758ce36e29e7ac35276be2a104731e7bf04e851c5e44b86342c82ff1d  DefianceLoader/plugins/spares_repair.plugin.json
+40396963c76b9b73cf538ce40e6f4b29b46f15d91506590bb79d20303654a1d9  bin/plugins/SparesSupply.dll
+ab8a2ecf24a79d789c90ba8be5db67ada5ca941d4758eedc75806f2c746529fe  DefianceLoader/plugins/spares_repair.dll
+4acd9402e55b8a4ad2755bf0c8e90e7b3992df68d6ae284a9f934fa8e61cea27  DefianceLoader/plugins/spares_repair.plugin.json
 ```
 
-The plugin files are the same in both archives of a build (framework only, or with HEMTT Spares). The files
-inside an archive are listed with the path they have in the game folder.
+The plugin files are the same in every archive of a build (framework only, with HEMTT Spares, and for
+DefianceLoader also the table-merge package). The files inside an archive are listed with the path they have
+in the game folder. The sums of earlier releases are in this file at their tag (for example `v1.0`).
 
 ## What makes the build reproducible
 
@@ -85,4 +87,6 @@ inside an archive are listed with the path they have in the game folder.
   way every time.
 
 Each of these was checked with two independent builds, in different folders and with separate extracted game
-files: they gave identical sums.
+files: they gave identical sums. For 1.1 the two builds ran from two clean checkouts of the release commit, and
+the GNU toolchain, Python and its packages, the font and the game build were the same as for 1.0 (only CMake and
+CLion moved on; they do not get into the output).
