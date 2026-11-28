@@ -8,7 +8,7 @@ if (NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
     message(FATAL_ERROR "The game is 64-bit: an x86_64 toolchain is required")
 endif ()
 
-set(MOD_VERSION "1.0")
+set(MOD_VERSION "1.1")
 set(GAME_DIR "C:/Games/Terminator Dark Fate - Defiance" CACHE PATH "Game folder (files for the mod build, deploy)")
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 
