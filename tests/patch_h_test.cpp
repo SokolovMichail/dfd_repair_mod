@@ -391,3 +391,38 @@ TEST_CASE("DllWatcher: the DLL is loaded later - the callback fires on load, onl
     CHECK(g_fired == 1);
     FreeLibrary(h);
 }
+
+// ================================================================ otherLoadedCopy
+
+TEST_CASE("otherLoadedCopy: no other module with this file name - empty") {
+    CHECK(dfd::otherLoadedCopy(GetModuleHandleW(nullptr)).empty());
+    CHECK(dfd::otherLoadedCopy(GetModuleHandleW(L"kernel32.dll")).empty());
+}
+
+TEST_CASE("otherLoadedCopy: the same DLL loaded from two folders - each copy sees the other") {
+    // Setup: the test DLL next to the test, and a copy of it in a subfolder.
+    std::wstring name(WATCHER_DLL_NAME, WATCHER_DLL_NAME + strlen(WATCHER_DLL_NAME));
+    std::wstring dir = fake::logPath(L"x");  // program folder + "x.log"
+    dir = dir.substr(0, dir.size() - 5);
+    std::wstring first = dir + name, copyDir = dir + L"other_copy\\", second = copyDir + name;
+    CreateDirectoryW(copyDir.c_str(), nullptr);
+    REQUIRE(CopyFileW(first.c_str(), second.c_str(), FALSE));
+
+    HMODULE a = LoadLibraryW(first.c_str());
+    REQUIRE(a);
+    CHECK(dfd::otherLoadedCopy(a).empty());  // only one copy so far
+
+    // Action: load the second copy by its full path - Windows keeps both.
+    HMODULE b = LoadLibraryW(second.c_str());
+    REQUIRE(b);
+    REQUIRE(b != a);
+    // Expected: each one finds the other's path (compared case-insensitively, as Windows may change the case).
+    CHECK(_wcsicmp(dfd::otherLoadedCopy(b).c_str(), first.c_str()) == 0);
+    CHECK(_wcsicmp(dfd::otherLoadedCopy(a).c_str(), second.c_str()) == 0);
+
+    FreeLibrary(b);
+    CHECK(dfd::otherLoadedCopy(a).empty());  // the copy is gone again
+    FreeLibrary(a);
+    DeleteFileW(second.c_str());
+    RemoveDirectoryW(copyDir.c_str());
+}

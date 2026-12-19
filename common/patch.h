@@ -304,4 +304,38 @@ private:
     bool fired_ = false;
 };
 
+// ---------------------------------------------------------------- another copy of this DLL
+
+// The full path of another module in the process with the same file name as `self` (case-insensitive) but loaded
+// from somewhere else; empty if there is none. Two loaders can each load their own copy of a plugin by its full
+// path (say our winhttp.dll from bin\plugins and the mod manager from a mod's bin\), and Windows then keeps both.
+// Safe under the loader lock: it only reads the process's module list.
+inline std::wstring otherLoadedCopy(HMODULE self) {
+    auto fileName = [](const wchar_t* path) {
+        const wchar_t* s = wcsrchr(path, L'\\');
+        return s ? s + 1 : path;
+    };
+    wchar_t own[MAX_PATH];
+    if (!GetModuleFileNameW(self, own, MAX_PATH)) return {};
+    using EnumFn = BOOL(WINAPI*)(HANDLE, HMODULE*, DWORD, LPDWORD);
+    auto enumModules = reinterpret_cast<EnumFn>(
+        GetProcAddress(GetModuleHandleW(L"kernel32.dll"), "K32EnumProcessModules"));
+    if (!enumModules) return {};
+    std::vector<HMODULE> mods(256);
+    DWORD need = 0;
+    for (;;) {
+        DWORD have = static_cast<DWORD>(mods.size() * sizeof(HMODULE));
+        if (!enumModules(GetCurrentProcess(), mods.data(), have, &need)) return {};
+        if (need <= have) break;
+        mods.resize(need / sizeof(HMODULE) + 16);  // more modules than room: grow and ask again
+    }
+    mods.resize(need / sizeof(HMODULE));
+    for (HMODULE m : mods) {
+        wchar_t path[MAX_PATH];
+        if (m == self || !GetModuleFileNameW(m, path, MAX_PATH)) continue;
+        if (_wcsicmp(fileName(path), fileName(own)) == 0) return path;
+    }
+    return {};
+}
+
 }  // namespace dfd
