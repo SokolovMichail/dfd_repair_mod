@@ -31,8 +31,10 @@
 ### Установка
 
 1. Скачайте `HEMTT_Spares_v<версия>.zip` (фреймворк + машины). Есть и другие комплекты: `..._DefianceLoader_...` —
-   под DefianceLoader вместо нашего `winhttp.dll`; `SparesSupplyRepairFramework_...` — только фреймворк, без
-   машин, для модов, построенных на нём. Ниже — про отдельную версию с машинами.
+   под DefianceLoader вместо нашего `winhttp.dll`; `..._ModManager_...` — под TDFD Extended Mod Manager
+   (плагин лежит в `mods\SparesSupplyRepairFramework\bin\`, `winhttp.dll` не нужен; установка и проверка — в его
+   README); `SparesSupplyRepairFramework_...` — только фреймворк, без машин, для модов, построенных на нём.
+   Ниже — про отдельную версию с машинами.
 2. Распакуйте архив **в папку игры** — ту, где лежат папки `bin` и `mods`
    (GOG по умолчанию: `C:\Games\Terminator Dark Fate - Defiance`;
    Steam: ПКМ по игре → Управление → Просмотреть локальные файлы). Должно получиться:
@@ -77,6 +79,8 @@
   `DefianceLoader\config\settings.ini`). Но она добавляет только сами машины: ни в магазины, ни в армию скирмиша
   они в ней не попадают.
 - Конфликтует с другими программами, которые тоже используют `bin\winhttp.dll` (некоторые трейнеры).
+- Не ставьте сразу отдельную версию и версию для менеджера модов: вторая загруженная копия `SparesSupply.dll`
+  ничего не делает и пишет в свой лог `another copy already loaded from ...`.
 - Обновление игры может заменить эти файлы — тогда понадобится новая версия мода.
 - Антивирус может насторожиться на подмену `winhttp.dll` — это ожидаемо для такого способа подключения.
 
@@ -132,8 +136,10 @@ also in the same sector rewards as HEMTT Supply. Skirmish: Founders.
 ### Install
 
 1. Download `HEMTT_Spares_v<version>.zip` (framework + vehicles). There are other packages too:
-   `..._DefianceLoader_...` for DefianceLoader instead of our `winhttp.dll`; `SparesSupplyRepairFramework_...` — the
-   framework alone, without vehicles, for mods built on it. Below: the standalone package with the vehicles.
+   `..._DefianceLoader_...` for DefianceLoader instead of our `winhttp.dll`; `..._ModManager_...` for the TDFD
+   Extended Mod Manager (the plugin is in `mods\SparesSupplyRepairFramework\bin\`, no `winhttp.dll`; install and
+   check as its README says); `SparesSupplyRepairFramework_...` — the framework alone, without vehicles, for mods
+   built on it. Below: the standalone package with the vehicles.
 2. Extract it **into the game folder** — the one containing `bin` and `mods`
    (GOG default: `C:\Games\Terminator Dark Fate - Defiance`;
    Steam: right-click the game → Manage → Browse local files). You should get:
@@ -176,6 +182,8 @@ changes nothing.
   its rows to them (turn on `enabled = true` under `[defiance.table-merge]` in `DefianceLoader\config\settings.ini`).
   It adds the vehicles only, though: in that package they are in no shop and not in the skirmish army.
 - Conflicts with other tools that also use `bin\winhttp.dll` (some trainers).
+- Don't install the standalone and the mod manager packages together: the second copy of `SparesSupply.dll` to
+  load does nothing and writes `another copy already loaded from ...` to its log.
 - A game update may replace those files; a new mod version will then be needed.
 - An antivirus may flag the `winhttp.dll` replacement — expected for this loading technique.
 

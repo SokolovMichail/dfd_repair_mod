@@ -125,6 +125,7 @@ threads — it may only register (see below).
 | `Log` | a `<name>.log` file next to the plugin, timestamped lines |
 | `DllWatcher` | calls a callback as soon as the needed DLL is loaded into the process: immediately if it is already loaded, otherwise via `LdrRegisterDllNotification`. The notification arrives after the DLL is mapped into memory and its imports are bound, but **before its `DllMain` and before any of its code** — the patches are in place before the game creates its first unit. |
 | `Image` | a loaded PE image: sections; `find(pattern)` — search for a byte pattern with `??`; `vtableOf("Class@Leonardo")` — vtable address via RTTI (type name `.?AV...@@` → TypeDescriptor → CompleteObjectLocator → slot before the vtable) |
+| `otherLoadedCopy` | the path of another module in the process with the same file name but loaded from another folder (two loaders, two copies of the plugin), or empty |
 | `PatchSet` | an "all or nothing" set of patches: `bytes()` — byte replacement with a check of the original bytes, `vslot()` — vtable pointer replacement with a check that the replaced function starts with the expected bytes. `apply()` first checks **all** patches and only then writes; on any mismatch it writes nothing. |
 
 Why search rather than hard-coded addresses: another build of the game (Steam, a patch) will almost certainly shift the
@@ -238,7 +239,10 @@ Installation is shared by both DLLs — `install(img, patcher)`; where the patch
 standalone DLL this is `PatchSet` (writes by itself, immediately), for the DefianceLoader plugin it is requests to the
 loader (5.7).
 
-The standalone DLL's `DllMain` only opens the log and registers a `DllWatcher` on `logic.dll`. When that one loads:
+The standalone DLL's `DllMain` only opens the log and registers a `DllWatcher` on `logic.dll` — unless another
+`SparesSupply.dll` is already in the process (`otherLoadedCopy`: say our loader's `bin\plugins` copy and the mod
+manager's one): then it logs `another copy already loaded from …` and does nothing, as it would otherwise find the code
+already changed and report an unsupported game build. When `logic.dll` loads:
 
 1. `resolve()` — search for all addresses:
    - five vtables via RTTI: ammunition, refueller, spare parts, repair, modules (`DamageableModulesFacet`);
@@ -375,6 +379,27 @@ controls the spare parts zone radius, and everything else works as usual.
 **Settings** (section `[sokolov.spares-repair]` in `DefianceLoader\config\settings.ini`): `enabled` — checked by the
 loader itself; `log` — whether to write event lines (5.5); installation lines are always written.
 
+### 5.8 TDFD Extended Mod Manager
+
+The [TDFD Extended Mod Manager](https://github.com/shadowcalen1/Extended-Mod-Manager-Terminator-Dark-Fate-Defiance-)
+(0.4.0 beta) is a third way in, with no code of ours: its loader (`bin\dbghelp.dll`) loads `mods\<mod>\bin\*.dll` of
+the enabled mods on the game's main thread at the first file mount, before the main menu — only DLLs the player has
+allowed (by hash; a changed DLL asks again), and only from mods that carry its notice kit
+([`third_party/tdfmm_notice_kit`](../third_party/tdfmm_notice_kit): `basis/scripts/ui/MainMenuCorner.txt` with the
+`tdfmm_required_notice` widget). A DLL with a `<name>.plugin.json` beside it is left to DefianceLoader.
+
+The ModManager packages ship the standalone `SparesSupply.dll` unchanged, in the framework mod's `bin\`. It has no
+`tdfmm_plugin_load` export, so the manager loads it as a "legacy" plugin and its `DllMain` starts it, as under our
+loader. `logic.dll` may already be loaded by then: `DllWatcher` then calls `onLogicLoaded` right away, and the patches
+go in before the first unit exists anyway (as the DefianceLoader plugin's do, which always patches a loaded
+`logic.dll`). The log is next to the DLL, `mods\SparesSupplyRepairFramework\bin\SparesSupply.log`.
+
+The manager merges mods' files against the game's (`tdfmm_merge_report.txt` lists the result). The `"tdfmm"` block of
+HEMTT Spares' `mod.json` (`build_mod.py`, `TDFMM`) sets per-class load types: `units` (`cars.xml`) and `text`
+(`locale/**`) *Add only* — only our new rows count; `shops` (`shop_presets.xml`) *Add new items* — our vehicles go into
+the existing shop lists; the rest *Replace*. The manager can't merge `encyclopedia*.xml` (its "campaign" class) or
+`default_army.toml`, so those stay whole-file conflicts, as without it.
+
 ## 6. Build and release
 
 ```
@@ -387,10 +412,14 @@ cmake --build <build> --target release_defiance
   ├─ the same with spares_repair.dll: SparesSupplyRepairFramework_DefianceLoader_v…zip, HEMTT_Spares_DefianceLoader_v…zip
   ├─ mod/build_mod.py --tables patch → <build>/release/stage/mods_tablemerge/{…,HEMTT_Spares}
   └─ mod/package.py --defiance --tablemerge --mod → HEMTT_Spares_DefianceLoader_TableMerge_v…zip
+cmake --build <build> --target release_modmanager
+  └─ the standalone SparesSupply.dll in mods/SparesSupplyRepairFramework/bin/ + the notice kit, no winhttp.dll:
+     SparesSupplyRepairFramework_ModManager_v…zip, HEMTT_Spares_ModManager_v…zip
 ```
 
-Five bundles — for a single mod page: a player takes the framework alone (if installing someone else's vehicles built
-on it) or together with HEMTT Spares, in the standalone version or under DefianceLoader; under DefianceLoader HEMTT
+Seven bundles — for a single mod page: a player takes the framework alone (if installing someone else's vehicles built
+on it) or together with HEMTT Spares, in the standalone version, under DefianceLoader or under the TDFD Extended Mod
+Manager; under DefianceLoader HEMTT
 Spares also comes as the table-merge build (vehicles only, see section 2). The player README is the same
 for all of them ([`Dist-readme.md`](Dist-readme.md), variants as `{IF ...}` blocks), and the modder guide
 ([`MODDING.md`](MODDING.md)) goes into all of them.

@@ -44,8 +44,9 @@ Three parts; the first two are the framework, the third is the example:
   engine's repair is unfinished), draws the circles with the mini-mod's materials. It doesn't touch ammunition: a
   vehicle with a real stock hands it out together with spare parts and repair.
 
-The release is five packages on one mod page: the framework alone or together with HEMTT Spares, each in the
-standalone version (our `winhttp.dll`) or for DefianceLoader, and HEMTT Spares for DefianceLoader once more as the
+The release is seven packages on one mod page: the framework alone or together with HEMTT Spares, each in the
+standalone version (our `winhttp.dll`), for DefianceLoader or for the TDFD Extended Mod Manager, and HEMTT Spares for
+DefianceLoader once more as the
 **table-merge build**: its tables as patches for DefianceLoader's `defiance.table-merge` instead of whole game tables,
 so it does not clash with other mods that change the same tables. That build adds the vehicles only — no shops,
 rewards or skirmish army, which are not patchable cleanly (see "DefianceLoader" and `docs/MODDING.md`).
@@ -62,6 +63,7 @@ CMakeLists.txt         build targets (see below), the mod version MOD_VERSION
 .run/                  ready CLion run configurations: Build release / Deploy to game / Build mod data,
                        Build release (DefianceLoader) / Deploy to game (DefianceLoader),
                        Deploy to game (DefianceLoader, table merge),
+                       Build release (ModManager) / Deploy to game (ModManager),
                        Build SparesSupply (standalone) / Build spares_repair (DefianceLoader)
 common/patch.h         shared by the plugins: log, pattern and RTTI search, patch set, waiting for a DLL to load
 loader/                winhttp.dll: proxy of the system winhttp.dll + loader of bin\plugins\*.dll
@@ -73,6 +75,7 @@ plugins/spares_supply/ SparesSupply.dll (standalone) and spares_repair.dll (Defi
                        standalone.cpp - entry point of SparesSupply.dll, defiance.cpp - entry point of spares_repair.dll
   spares_repair.plugin.json.in  DefianceLoader plugin manifest (CMake fills in the version)
 third_party/defiance/  defiance.h - C header of the DefianceLoader API (v1.9.0, MIT)
+third_party/tdfmm_notice_kit/  the TDFD Extended Mod Manager's notice kit (0.3.1-beta1), shipped in the ModManager packages
 tools/                 gen_winhttp_proxy.py - generates the winhttp forwarders (rarely needed)
 mod/
   build_mod.py         builds both mods from the current game files: the framework mini-mod and HEMTT Spares
@@ -112,11 +115,13 @@ dist/                  the result of "build the release" (not in git)
 | `deploy` | Installs into the game: `bin\winhttp.dll`, `bin\plugins\SparesSupply.dll`, `mods\SparesSupplyRepairFramework`, `mods\HEMTT_Spares`. Removes the DefianceLoader version's plugin (`DefianceLoader\plugins\spares_repair.*`) if it was there. The game must be closed; both mods have to be enabled once in the MODS menu. |
 | `deploy_defiance` | The same for DefianceLoader: `DefianceLoader\plugins\spares_repair.dll` + manifest, both mods; removes `bin\plugins\SparesSupply.dll` (`bin\winhttp.dll`, DefianceLoader itself and other plugins stay). So `deploy` / `deploy_defiance` switch the game between the two versions of the mod — handy for checking (see "DefianceLoader"). |
 | `deploy_defiance_tablemerge` | `deploy_defiance` with the table-merge build of HEMTT Spares (from `mod_tablemerge`), for testing it. The game also needs `enabled = true` under `[defiance.table-merge]` in `DefianceLoader\config\settings.ini`. `deploy_defiance` goes back to whole tables. |
+| `deploy_modmanager` | The same for the TDFD Extended Mod Manager (it must be installed): both mods, the manager's notice kit in `mods\SparesSupplyRepairFramework\basis` and `SparesSupply.dll` in `mods\SparesSupplyRepairFramework\bin\`; removes `bin\plugins\SparesSupply.dll` and the DefianceLoader plugin. The other deploys replace the framework mod folder, so they take this copy away. The manager asks to allow every new build of the DLL. |
 | `release` | **Build the release**: a separate Release build of the DLLs (optimized, no debug info) + both mods + two standalone packages: `dist/SparesSupplyRepairFramework_v<version>.zip` (the framework only: DLLs and mini-mod) and `dist/HEMTT_Spares_v<version>.zip` (framework + HEMTT Spares), plus `dist/HEMTT_Spares_v<version>_cover.png` (1920×1080) and `_banner.png` (1300×372). |
-| `release_defiance` | The same for DefianceLoader: `dist/SparesSupplyRepairFramework_DefianceLoader_v<version>.zip` and `dist/HEMTT_Spares_DefianceLoader_v<version>.zip` (`DefianceLoader/plugins/spares_repair.dll` + manifest instead of `bin/...`), plus `dist/HEMTT_Spares_DefianceLoader_TableMerge_v<version>.zip` (the table-merge build); cover and preview are shared with `release`. Packaging — `mod/package.py [--defiance] [--tablemerge] [--mod ...]`; the players' README is one `docs/Dist-readme.md`, the blocks `{IF STANDALONE}` / `{IF DEFIANCE}`, `{IF FRAMEWORK}` / `{IF EXAMPLE}` and `{IF WHOLE}` / `{IF TABLEMERGE}` (may be nested) go only into their own package; `docs/MODDING.md` goes into all of them. |
+| `release_defiance` | The same for DefianceLoader: `dist/SparesSupplyRepairFramework_DefianceLoader_v<version>.zip` and `dist/HEMTT_Spares_DefianceLoader_v<version>.zip` (`DefianceLoader/plugins/spares_repair.dll` + manifest instead of `bin/...`), plus `dist/HEMTT_Spares_DefianceLoader_TableMerge_v<version>.zip` (the table-merge build); cover and preview are shared with `release`. |
+| `release_modmanager` | The same for the TDFD Extended Mod Manager: `dist/SparesSupplyRepairFramework_ModManager_v<version>.zip` and `dist/HEMTT_Spares_ModManager_v<version>.zip` (the standalone `SparesSupply.dll` in `mods/SparesSupplyRepairFramework/bin/` with the manager's notice kit, no `winhttp.dll`); cover and preview are shared with `release`. Packaging — `mod/package.py [--defiance [--tablemerge] \| --modmanager] [--mod ...]`; the players' README is one `docs/Dist-readme.md`, the blocks `{IF STANDALONE}` / `{IF DEFIANCE}` / `{IF MODMANAGER}`, `{IF FRAMEWORK}` / `{IF EXAMPLE}` and `{IF WHOLE}` / `{IF TABLEMERGE}` (may be nested) go only into their own package; `docs/MODDING.md` goes into all of them. |
 
-In CLion: pick the **Build release** configuration (or **Deploy to game**; for DefianceLoader — the same ones marked
-**(DefianceLoader)**) and press Run — or Build → Build Target.
+In CLion: pick the **Build release** configuration (or **Deploy to game**; for DefianceLoader or the mod manager — the
+same ones marked **(DefianceLoader)** or **(ModManager)**) and press Run — or Build → Build Target.
 From a console:
 
 ```bash
@@ -165,6 +170,10 @@ If it says `not supported`, the game has different code: see which pattern was n
 With DefianceLoader — `DefianceLoader\logs\defiance-loader.log`, lines `sokolov.spares-repair`:
 `SparesSupply <version> as a DefianceLoader plugin` … `SparesSupply staged`, then the plugin state `active`.
 
+With the mod manager — `mods\SparesSupplyRepairFramework\bin\SparesSupply.log` (the same lines as standalone) and
+`Documents\My Games\Terminator Dark Fate\logs\tdfmm_loader.log`: a `plugin loaded: …\SparesSupply.dll (legacy: …)`
+line; how the tables were merged — `tdfmm_merge_report.txt` next to it.
+
 ## DefianceLoader
 
 The mod works both on its own (our `winhttp.dll`) and as a [DefianceLoader](https://github.com/DefianceLoader/DefianceLoader)
@@ -208,6 +217,24 @@ builds the addresses differ, the plugin finds them at startup):
 | `RepairerFacet` slots 10 / 13 / 14 | vtable slot | 0x734028, 0x734040, 0x734048 |
 | `AmmoRechargerFacet` circle function: `lea r8,[rax+0x120]` (material) | declared unchanged; the plugin changes it itself while the circle is redrawn (7 bytes) | 0x120687 |
 
+## TDFD Extended Mod Manager
+
+The [TDFD Extended Mod Manager](https://github.com/shadowcalen1/Extended-Mod-Manager-Terminator-Dark-Fate-Defiance-)
+merges mods' tables row by row and loads DLLs from a mod's `bin\` folder (through its own `bin\dbghelp.dll`), once
+the player allows each file. It loads code only from mods that carry its notice kit, a main menu layout with a
+banner shown when the manager is not running. So the ModManager packages put the standalone `SparesSupply.dll` into
+`mods\SparesSupplyRepairFramework\bin\` and the kit ([`third_party/tdfmm_notice_kit`](third_party/tdfmm_notice_kit))
+into that mod; `winhttp.dll` is not needed. The DLL has no `tdfmm_plugin_load` export: the manager loads it as a
+"legacy" plugin, and its `DllMain` works as under our loader (in detail — `docs/ARCHITECTURE.md`, 5.8).
+
+HEMTT Spares' `mod.json` has a `"tdfmm"` block (in every whole-table build; the game and the other loaders ignore it):
+`cars.xml` and the localization load as *Add only*, `shop_presets.xml` as *Add new items*, so other mods' changes to
+the same tables stay; the encyclopedia and `default_army.toml` can't be merged by the manager and stay whole.
+
+If both our loader's `bin\plugins\SparesSupply.dll` and the manager's copy are installed, the one loaded second
+writes `another copy already loaded from …` and does nothing. The manager leaves DLLs with a `.plugin.json` to
+DefianceLoader, so the DefianceLoader version works next to the manager as before.
+
 ## A new plugin
 
 1. `plugins/<name>/<name>.cpp`, include `common/patch.h`.
@@ -223,4 +250,4 @@ for other threads. The `DllWatcher` callback is called after `logic.dll` is mapp
 
 Disable both mods in MODS, delete `mods\HEMTT_Spares`, `mods\SparesSupplyRepairFramework`, `bin\winhttp.dll` and
 `bin\plugins`. With DefianceLoader — instead of the last two, delete `DefianceLoader\plugins\spares_repair.dll` and
-`spares_repair.plugin.json`.
+`spares_repair.plugin.json`. With the mod manager — only the two mod folders.
