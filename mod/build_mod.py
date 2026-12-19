@@ -107,6 +107,13 @@ MOD_JSON = {
         'respectively. Requires the SparesSupply & Repair Framework mod (included): enable both.'),
     'icon': 'basis/mod_icon.dds',
 }
+# The TDFD Extended Mod Manager's load types for the whole-table build (its docs/MODDING.md, "Default load type"):
+# the vehicles (cars.xml - its "units" class) and their names and texts (locale/** - "text") as Add only, so only
+# our new rows count and other mods' edits of the same tables stay; shop_presets.xml ("shops") as Add new items,
+# which puts our vehicles into the existing shop lists. Everything else as Replace, the game's own behaviour:
+# encyclopedia*.xml (its "campaign" class) and default_army.toml can't be merged by the manager anyway. The game
+# and the other loaders ignore the block; players can still change it in the manager's menu.
+TDFMM = {'mode': 'replace', 'classes': {'units': 'append', 'text': 'append', 'shops': 'add_new'}}
 # --tables patch: appended to the description, so the mod list says what this build needs and lacks.
 TABLEMERGE_NOTE = (' Table-merge build: needs DefianceLoader with defiance.table-merge enabled; the vehicles are not '
                    'added to shops or the skirmish army.')
@@ -206,7 +213,8 @@ def main():
             f.write(CIRCLE_MATERIAL.replace('{texture}', texture))
 
     print('== HEMTT Spares: mod.json, icon, unit icons' + (' (table-merge build)' if patches else ''))
-    mod_json(out, dict(MOD_JSON, description=MOD_JSON['description'] + TABLEMERGE_NOTE) if patches else MOD_JSON)
+    mod_json(out, dict(MOD_JSON, description=MOD_JSON['description'] + TABLEMERGE_NOTE) if patches
+             else dict(MOD_JSON, tdfmm=TDFMM))
     run('art/make_mod_icon.py', os.path.join(out, 'basis', 'mod_icon.dds'), env=env)
     textures = os.path.join(out, 'basis', 'textures')
     for u in UNITS:
