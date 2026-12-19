@@ -6,7 +6,7 @@
 
 #include "common.h"
 
-#ifndef SPARES_SUPPLY_VERSION  // задаётся из CMake (MOD_VERSION)
+#ifndef SPARES_SUPPLY_VERSION  // set by CMake (MOD_VERSION)
 #define SPARES_SUPPLY_VERSION "dev"
 #endif
 
@@ -18,8 +18,8 @@ dfd::DllWatcher g_watcher;
 
 using namespace spares_supply;
 
-// Точка входа DLL. Её загружает winhttp.dll (загрузчик) из своего DllMain, т.е. под loader lock Windows:
-// здесь только открываем лог и подписываемся на загрузку logic.dll - вся работа в onLogicLoaded.
+// The DLL's entry point. winhttp.dll (the loader) loads it from its own DllMain, i.e. under the Windows loader
+// lock: here we only open the log and subscribe to logic.dll loading - all the work is in onLogicLoaded.
 BOOL WINAPI DllMain(HINSTANCE self, DWORD reason, LPVOID) {
     if (reason != DLL_PROCESS_ATTACH) return TRUE;
     DisableThreadLibraryCalls(self);
