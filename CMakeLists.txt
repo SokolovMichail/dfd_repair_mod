@@ -146,6 +146,9 @@ add_custom_target(deploy_defiance_tablemerge
 # release_defiance - the same for the DefianceLoader plugin: SparesSupplyRepairFramework_DefianceLoader_v<version>.zip
 # and HEMTT_Spares_DefianceLoader_v<version>.zip (same nested build and data folders; shared cover and preview), plus
 # HEMTT_Spares_DefianceLoader_TableMerge_v<version>.zip - HEMTT Spares as table-merge patches (vehicles only).
+# release_modmanager - the standalone SparesSupply.dll for the TDFD Extended Mod Manager, in the framework mod's bin\
+# with the manager's notice kit, no winhttp.dll: SparesSupplyRepairFramework_ModManager_v<version>.zip and
+# HEMTT_Spares_ModManager_v<version>.zip (the cover and preview are release's).
 if (NOT DFD_NESTED_RELEASE)
     set(REL_DIR "${CMAKE_BINARY_DIR}/release")
     # Shared steps of both releases: configure the nested Release build, build the mod data.
@@ -174,6 +177,7 @@ if (NOT DFD_NESTED_RELEASE)
     set(STANDALONE_ARGS --winhttp "${REL_DIR}/winhttp.dll" --plugin "${REL_DIR}/SparesSupply.dll")
     set(DEFIANCE_ARGS --defiance --plugin "${REL_DIR}/spares_repair.dll"
             --manifest "${REL_DIR}/spares_repair.plugin.json")
+    set(MODMANAGER_ARGS --modmanager --plugin "${REL_DIR}/SparesSupply.dll")
     add_custom_target(release
             ${REL_CONFIGURE}
             COMMAND ${CMAKE_COMMAND} --build "${REL_DIR}" --target winhttp SparesSupply
@@ -194,6 +198,15 @@ if (NOT DFD_NESTED_RELEASE)
                     --mod "${REL_TM}/HEMTT_Spares" --game-src "${REL_DIR}/stage/_game_src/base"
             WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
             COMMENT "Release the framework and HEMTT Spares ${MOD_VERSION} for DefianceLoader -> dist/"
+            USES_TERMINAL VERBATIM)
+    add_custom_target(release_modmanager
+            ${REL_CONFIGURE}
+            COMMAND ${CMAKE_COMMAND} --build "${REL_DIR}" --target SparesSupply
+            ${REL_MOD_DATA}
+            COMMAND ${Python3_EXECUTABLE} mod/package.py ${MODMANAGER_ARGS} ${PACKAGE_COMMON}
+            COMMAND ${Python3_EXECUTABLE} mod/package.py ${MODMANAGER_ARGS} ${PACKAGE_COMMON} ${EXAMPLE_ARGS}
+            WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+            COMMENT "Release the framework and HEMTT Spares ${MOD_VERSION} for the mod manager -> dist/"
             USES_TERMINAL VERBATIM)
 endif ()
 
