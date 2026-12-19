@@ -24,6 +24,14 @@ BOOL WINAPI DllMain(HINSTANCE self, DWORD reason, LPVOID) {
     if (reason != DLL_PROCESS_ATTACH) return TRUE;
     DisableThreadLibraryCalls(self);
     g_log.open(self, L"SparesSupply");
+    // Two loaders may each bring a copy (an old bin\plugins install left beside the mod manager's one): only the
+    // first one patches; this copy would find the code already changed and report a wrong game build.
+    std::wstring other = dfd::otherLoadedCopy(self);
+    if (!other.empty()) {
+        g_log("SparesSupply " SPARES_SUPPLY_VERSION ": another copy already loaded from %ls - this one does nothing",
+              other.c_str());
+        return TRUE;
+    }
     g_log("SparesSupply " SPARES_SUPPLY_VERSION " loaded, waiting for logic.dll");
     if (!g_watcher.watch(L"logic.dll", &onLogicLoaded)) g_log("cannot register DLL notification");
     return TRUE;
