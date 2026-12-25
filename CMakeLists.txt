@@ -89,7 +89,7 @@ add_custom_target(mod_tablemerge
         WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
         COMMENT "Build the table-merge mod data -> ${TM_STAGE}"
         USES_TERMINAL VERBATIM)
-# Both mods into the game (replacing what is there); shared by deploy and deploy_defiance (stage - where they are).
+# Both mods into the game (replacing what is there); shared by the deploy targets (stage - where they are).
 function(dfd_deploy_mods var stage)
     set(${var}
             COMMAND ${CMAKE_COMMAND} -E rm -rf "${GAME_DIR}/mods/${FRAMEWORK_MOD}"
@@ -102,9 +102,10 @@ dfd_deploy_mods(DEPLOY_MODS "${CMAKE_BINARY_DIR}/stage/mods")
 dfd_deploy_mods(DEPLOY_MODS_TABLEMERGE "${TM_STAGE}")
 
 # ---- deploy: install the DLLs and the mod into the game (the game must be closed)
-# deploy and deploy_defiance install one of the two mod builds and remove the other one from the game (only its
-# files: DefianceLoader itself, bin\winhttp.dll and other plugins are not touched), so you can switch between them
-# for testing. Both at once are not wanted: then the DefianceLoader plugin refuses to work.
+# deploy, deploy_defiance and deploy_modmanager install one of the mod builds and remove the others from the game
+# (only their files: DefianceLoader, the mod manager, bin\winhttp.dll and other plugins are not touched), so you can
+# switch between them for testing. Two at once are not wanted: the DefianceLoader plugin then refuses to work, and a
+# second SparesSupply.dll stays idle.
 add_custom_target(deploy
         COMMAND ${CMAKE_COMMAND} -E rm -f "${GAME_DIR}/DefianceLoader/plugins/spares_repair.dll"
                 "${GAME_DIR}/DefianceLoader/plugins/spares_repair.plugin.json"
@@ -138,6 +139,22 @@ add_custom_target(deploy_defiance_tablemerge
         DEPENDS spares_repair mod_tablemerge
         COMMENT "Install the DefianceLoader plugin and the table-merge mods into ${GAME_DIR}"
         VERBATIM)
+# ---- deploy_modmanager: the same for the TDFD Extended Mod Manager (it must be installed): the standalone
+# SparesSupply.dll in the framework mod's bin\, with the manager's notice kit in that mod (the manager runs DLLs
+# only from mods that carry it). Removes the standalone and DefianceLoader plugins; the other deploys in turn
+# replace the framework mod folder, which takes this DLL away. The manager asks to approve every new build of the DLL.
+add_custom_target(deploy_modmanager
+        COMMAND ${CMAKE_COMMAND} -E rm -f "${GAME_DIR}/bin/plugins/SparesSupply.dll"
+                "${GAME_DIR}/DefianceLoader/plugins/spares_repair.dll"
+                "${GAME_DIR}/DefianceLoader/plugins/spares_repair.plugin.json"
+        ${DEPLOY_MODS}
+        COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_SOURCE_DIR}/third_party/tdfmm_notice_kit/basis"
+                "${GAME_DIR}/mods/${FRAMEWORK_MOD}/basis"
+        COMMAND ${CMAKE_COMMAND} -E make_directory "${GAME_DIR}/mods/${FRAMEWORK_MOD}/bin"
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:SparesSupply> "${GAME_DIR}/mods/${FRAMEWORK_MOD}/bin/"
+        DEPENDS SparesSupply mod
+        COMMENT "Install the plugin for the mod manager and mods into ${GAME_DIR}"
+        VERBATIM)
 
 # ---- release: "build a release" -> dist/: two packages of the standalone build (our winhttp.dll + SparesSupply.dll):
 #   SparesSupplyRepairFramework_v<version>.zip - the framework only (DLLs + the mini-mod with the zone circles),
@@ -146,6 +163,9 @@ add_custom_target(deploy_defiance_tablemerge
 # release_defiance - the same for the DefianceLoader plugin: SparesSupplyRepairFramework_DefianceLoader_v<version>.zip
 # and HEMTT_Spares_DefianceLoader_v<version>.zip (same nested build and data folders; shared cover and preview), plus
 # HEMTT_Spares_DefianceLoader_TableMerge_v<version>.zip - HEMTT Spares as table-merge patches (vehicles only).
+# release_modmanager - the standalone SparesSupply.dll for the TDFD Extended Mod Manager, in the framework mod's bin\
+# with the manager's notice kit, no winhttp.dll: SparesSupplyRepairFramework_ModManager_v<version>.zip and
+# HEMTT_Spares_ModManager_v<version>.zip (the cover and preview are release's).
 if (NOT DFD_NESTED_RELEASE)
     set(REL_DIR "${CMAKE_BINARY_DIR}/release")
     # Shared steps of both releases: configure the nested Release build, build the mod data.
@@ -174,6 +194,7 @@ if (NOT DFD_NESTED_RELEASE)
     set(STANDALONE_ARGS --winhttp "${REL_DIR}/winhttp.dll" --plugin "${REL_DIR}/SparesSupply.dll")
     set(DEFIANCE_ARGS --defiance --plugin "${REL_DIR}/spares_repair.dll"
             --manifest "${REL_DIR}/spares_repair.plugin.json")
+    set(MODMANAGER_ARGS --modmanager --plugin "${REL_DIR}/SparesSupply.dll")
     add_custom_target(release
             ${REL_CONFIGURE}
             COMMAND ${CMAKE_COMMAND} --build "${REL_DIR}" --target winhttp SparesSupply
@@ -194,6 +215,15 @@ if (NOT DFD_NESTED_RELEASE)
                     --mod "${REL_TM}/HEMTT_Spares" --game-src "${REL_DIR}/stage/_game_src/base"
             WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
             COMMENT "Release the framework and HEMTT Spares ${MOD_VERSION} for DefianceLoader -> dist/"
+            USES_TERMINAL VERBATIM)
+    add_custom_target(release_modmanager
+            ${REL_CONFIGURE}
+            COMMAND ${CMAKE_COMMAND} --build "${REL_DIR}" --target SparesSupply
+            ${REL_MOD_DATA}
+            COMMAND ${Python3_EXECUTABLE} mod/package.py ${MODMANAGER_ARGS} ${PACKAGE_COMMON}
+            COMMAND ${Python3_EXECUTABLE} mod/package.py ${MODMANAGER_ARGS} ${PACKAGE_COMMON} ${EXAMPLE_ARGS}
+            WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+            COMMENT "Release the framework and HEMTT Spares ${MOD_VERSION} for the mod manager -> dist/"
             USES_TERMINAL VERBATIM)
 endif ()
 

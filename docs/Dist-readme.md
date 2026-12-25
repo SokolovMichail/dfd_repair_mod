@@ -88,6 +88,10 @@ Making your own spare parts or repair vehicles: see SparesSupplyRepairFramework_
 * DefianceLoader 1.9.0 or newer, installed in the game folder:
   https://github.com/DefianceLoader/DefianceLoader
 {END}
+{IF MODMANAGER}
+* TDFD Extended Mod Manager 0.4.0 or newer, installed as its README says:
+  https://github.com/shadowcalen1/Extended-Mod-Manager-Terminator-Dark-Fate-Defiance-/releases
+{END}
 {IF TABLEMERGE}
 * DefianceLoader's table merge (defiance.table-merge, comes with the loader) turned on -
   see step 2 below. It is off by default; without it this mod adds nothing.
@@ -116,6 +120,19 @@ Making your own spare parts or repair vehicles: see SparesSupplyRepairFramework_
    If you had the standalone version of this mod, delete bin\winhttp.dll and
    bin\plugins\SparesSupply.dll: with both installed, the DefianceLoader plugin stays off.
 {END}
+{IF MODMANAGER}
+1. Install the TDFD Extended Mod Manager first. Then extract this archive into the game folder
+   (the one that contains "bin" and "mods"). You should get:
+   mods\SparesSupplyRepairFramework\...
+   mods\SparesSupplyRepairFramework\bin\SparesSupply.dll
+{IF EXAMPLE}
+   mods\HEMTT_Spares\...
+{END}
+   If you had the standalone version of this mod, delete bin\plugins\SparesSupply.dll (and
+   bin\winhttp.dll, if no other mod uses it): only one copy of the plugin can work.
+   At the next start the mod manager asks whether to allow SparesSupply.dll: allow it.
+   It asks again after each update of this mod.
+{END}
 {IF FRAMEWORK}
 2. Start the game, open MODS and enable "SparesSupply & Repair Framework" (the zone circles),
    together with the mods that use it.
@@ -142,6 +159,13 @@ Making your own spare parts or repair vehicles: see SparesSupplyRepairFramework_
 {IF STANDALONE}
 After the game has started, open bin\plugins\SparesSupply.log.
 The last line should be "SparesSupply active".
+{END}
+{IF MODMANAGER}
+After the game has started, open mods\SparesSupplyRepairFramework\bin\SparesSupply.log.
+The last line should be "SparesSupply active". The mod manager's own log,
+Documents\My Games\Terminator Dark Fate\logs\tdfmm_loader.log, lists the plugin as loaded.
+If SparesSupply.log says "another copy already loaded from ...", a second copy of the plugin
+is installed (usually bin\plugins\SparesSupply.dll): delete that one.
 {END}
 {IF DEFIANCE}
 After the game has started, open DefianceLoader\logs\defiance-loader.log and look for the
@@ -177,6 +201,14 @@ bin\plugins\*.dll. SparesSupply.dll changes the game's logic.dll IN MEMORY while
 runs. No game file on disk is modified. Before changing anything it checks that the game
 code is exactly what it expects; otherwise it changes nothing.
 {END}
+{IF MODMANAGER}
+The mod manager loads mods\SparesSupplyRepairFramework\bin\SparesSupply.dll once you allow it.
+SparesSupply.dll changes the game's logic.dll IN MEMORY while the game runs. No game file on
+disk is modified. Before changing anything it checks that the game code is exactly what it
+expects; otherwise it changes nothing.
+The framework mod also carries the mod manager's notice: a main menu banner, shown only when
+the manager is not running, telling that the mod needs it.
+{END}
 {IF DEFIANCE}
 spares_repair.dll is a DefianceLoader plugin. It finds the places in the game's logic.dll
 it needs and asks DefianceLoader to change them IN MEMORY while the game runs; the loader
@@ -199,6 +231,17 @@ spare parts zone radius.
   shop_presets.xml, encyclopedia.xml, encyclopedia_dlc.xml, scripts/default_army.toml,
   materials/rounds/sparesRecharge.material, locale/cars.xml, locale/encyclopedia_loc.xml,
   locale/encyclopedia_dlc_loc.xml.
+{IF MODMANAGER}
+  With the mod manager, cars.xml, shop_presets.xml and the locale tables are merged with other
+  mods (HEMTT Spares adds its rows and puts its vehicles into the shop lists); the encyclopedia,
+  default_army.toml and sparesRecharge.material are still replaced whole. The merge report is
+  Documents\My Games\Terminator Dark Fate\logs\tdfmm_merge_report.txt.
+{END}
+{END}
+{IF MODMANAGER}
+* The framework mod replaces scripts/ui/MainMenuCorner.txt with the mod manager's notice kit:
+  it conflicts with mods that change the main menu layout (other mods' identical copies of the
+  kit are fine).
 {END}
 {IF STANDALONE}
 * Conflicts with other tools that also use bin\winhttp.dll (some trainers).
@@ -222,6 +265,9 @@ and bin\plugins.
 Disable the mod in MODS, then delete mods\SparesSupplyRepairFramework and, in
 DefianceLoader\plugins, spares_repair.dll and spares_repair.plugin.json.
 {END}
+{IF MODMANAGER}
+Disable the mod in MODS, then delete mods\SparesSupplyRepairFramework.
+{END}
 Mods built on the framework stop working without it.
 {END}
 {IF EXAMPLE}
@@ -232,6 +278,9 @@ bin\winhttp.dll and bin\plugins.
 {IF DEFIANCE}
 Disable both mods in MODS, then delete mods\HEMTT_Spares, mods\SparesSupplyRepairFramework and,
 in DefianceLoader\plugins, spares_repair.dll and spares_repair.plugin.json.
+{END}
+{IF MODMANAGER}
+Disable both mods in MODS, then delete mods\HEMTT_Spares and mods\SparesSupplyRepairFramework.
 {END}
 Campaign saves that already contain HEMTT Spares or HEMTT Repair may fail to load without the mod.
 {END}
@@ -317,6 +366,10 @@ HEMTT Repair - передвижная ремонтная мастерская.
 * DefianceLoader 1.9.0 или новее, установленный в папку игры:
   https://github.com/DefianceLoader/DefianceLoader
 {END}
+{IF MODMANAGER}
+* TDFD Extended Mod Manager 0.4.0 или новее, установленный по его README:
+  https://github.com/shadowcalen1/Extended-Mod-Manager-Terminator-Dark-Fate-Defiance-/releases
+{END}
 {IF TABLEMERGE}
 * Включённое слияние таблиц DefianceLoader (defiance.table-merge, идёт вместе с загрузчиком) -
   см. шаг 2 ниже. По умолчанию оно выключено; без него этот мод ничего не добавляет.
@@ -344,6 +397,19 @@ HEMTT Repair - передвижная ремонтная мастерская.
    Если стояла отдельная версия мода - удалите bin\winhttp.dll и bin\plugins\SparesSupply.dll:
    если стоят обе, плагин DefianceLoader не включится.
 {END}
+{IF MODMANAGER}
+1. Сначала установите TDFD Extended Mod Manager. Затем распакуйте этот архив в папку игры
+   (ту, где лежат "bin" и "mods"). Должно получиться:
+   mods\SparesSupplyRepairFramework\...
+   mods\SparesSupplyRepairFramework\bin\SparesSupply.dll
+{IF EXAMPLE}
+   mods\HEMTT_Spares\...
+{END}
+   Если стояла отдельная версия мода - удалите bin\plugins\SparesSupply.dll (и bin\winhttp.dll,
+   если он не нужен другим модам): работать может только одна копия плагина.
+   При следующем запуске менеджер модов спросит, разрешить ли SparesSupply.dll: разрешите.
+   После каждого обновления мода он спросит снова.
+{END}
 {IF FRAMEWORK}
 2. Запустите игру, в меню MODS включите "SparesSupply & Repair Framework" (круги зон) вместе
    с модами, которые на нём построены.
@@ -370,6 +436,13 @@ HEMTT Repair - передвижная ремонтная мастерская.
 {IF STANDALONE}
 После запуска игры откройте bin\plugins\SparesSupply.log.
 Последняя строка должна быть "SparesSupply active".
+{END}
+{IF MODMANAGER}
+После запуска игры откройте mods\SparesSupplyRepairFramework\bin\SparesSupply.log.
+Последняя строка должна быть "SparesSupply active". В логе самого менеджера модов,
+Documents\My Games\Terminator Dark Fate\logs\tdfmm_loader.log, плагин указан как загруженный.
+Если в SparesSupply.log написано "another copy already loaded from ...", установлена вторая
+копия плагина (обычно bin\plugins\SparesSupply.dll): удалите её.
 {END}
 {IF DEFIANCE}
 После запуска игры откройте DefianceLoader\logs\defiance-loader.log и найдите строки
@@ -404,6 +477,14 @@ bin\plugins\*.dll. SparesSupply.dll меняет logic.dll игры В ПАМЯ�
 файлы игры на диске не меняются. Перед любой правкой плагин проверяет, что код игры
 в точности тот, который он ожидает; иначе ничего не трогает.
 {END}
+{IF MODMANAGER}
+Менеджер модов загружает mods\SparesSupplyRepairFramework\bin\SparesSupply.dll, когда вы это
+разрешите. SparesSupply.dll меняет logic.dll игры В ПАМЯТИ, пока игра запущена; файлы игры на
+диске не меняются. Перед любой правкой плагин проверяет, что код игры в точности тот, который
+он ожидает; иначе ничего не трогает.
+Ещё мод фреймворка несёт уведомление менеджера модов: баннер в главном меню, который виден
+только без запущенного менеджера и сообщает, что мод без него не работает.
+{END}
 {IF DEFIANCE}
 spares_repair.dll - плагин DefianceLoader. Он находит нужные места в logic.dll игры и просит
 DefianceLoader изменить их В ПАМЯТИ, пока игра запущена; загрузчик следит, чтобы те же места
@@ -425,6 +506,17 @@ DefianceLoader изменить их В ПАМЯТИ, пока игра запу
   shop_presets.xml, encyclopedia.xml, encyclopedia_dlc.xml, scripts/default_army.toml,
   materials/rounds/sparesRecharge.material, locale/cars.xml, locale/encyclopedia_loc.xml,
   locale/encyclopedia_dlc_loc.xml.
+{IF MODMANAGER}
+  С менеджером модов cars.xml, shop_presets.xml и таблицы локализации сливаются с другими
+  модами (HEMTT Spares добавляет свои строки и ставит свои машины в списки магазинов);
+  энциклопедия, default_army.toml и sparesRecharge.material по-прежнему заменяются целиком.
+  Отчёт о слиянии: Documents\My Games\Terminator Dark Fate\logs\tdfmm_merge_report.txt.
+{END}
+{END}
+{IF MODMANAGER}
+* Мод фреймворка заменяет scripts/ui/MainMenuCorner.txt комплектом уведомления менеджера модов:
+  конфликтует с модами, которые меняют раскладку главного меню (такие же копии комплекта
+  из других модов не мешают).
 {END}
 {IF STANDALONE}
 * Конфликтует с другими программами, использующими bin\winhttp.dll (некоторые трейнеры).
@@ -449,6 +541,9 @@ DefianceLoader изменить их В ПАМЯТИ, пока игра запу
 Выключите мод в MODS, затем удалите mods\SparesSupplyRepairFramework и в DefianceLoader\plugins -
 spares_repair.dll и spares_repair.plugin.json.
 {END}
+{IF MODMANAGER}
+Выключите мод в MODS, затем удалите mods\SparesSupplyRepairFramework.
+{END}
 Моды, построенные на фреймворке, без него перестанут работать.
 {END}
 {IF EXAMPLE}
@@ -459,6 +554,9 @@ bin\winhttp.dll и папку bin\plugins.
 {IF DEFIANCE}
 Выключите оба мода в MODS, затем удалите mods\HEMTT_Spares, mods\SparesSupplyRepairFramework
 и в DefianceLoader\plugins - spares_repair.dll и spares_repair.plugin.json.
+{END}
+{IF MODMANAGER}
+Выключите оба мода в MODS, затем удалите mods\HEMTT_Spares и mods\SparesSupplyRepairFramework.
 {END}
 Сохранения кампании, где уже есть HEMTT Spares или HEMTT Repair, без мода могут не загрузиться.
 {END}
